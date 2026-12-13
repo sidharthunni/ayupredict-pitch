@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ayupredict. — AyushTech Innovate (IIT Bombay x Ministry of Ayush x AIIA)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --ink: #0B0D10;
+    --muted: #6B7280;
+    --line: #E5E7EB;
+    --soft: #F8F9FA;
+    --glow: #18FF3B;
+    --glow-deep: #00C83C;
+    --danger: #DC2626;
+    --font-sans: 'Plus Jakarta Sans', 'Ubuntu', 'Liberation Sans', -apple-system, sans-serif;
+    --font-serif: 'Newsreader', Georgia, 'Liberation Serif', serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  i, em { padding-right: 2px; }
+  html, body {
+    width: 100%; height: 100%;
+    background: #F3F4F6;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  .stage {
+    width: 100vw; height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 18px;
+  }
+  .deck-frame {
+    width: min(1280px, 100vw - 36px, calc((100vh - 36px) * 16 / 9));
+    aspect-ratio: 16 / 9;
+    background: var(--bg);
+    border-radius: 18px;
+    box-shadow: 0 24px 70px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.06);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+    background: var(--bg);
+    padding: 44px 70px 42px 70px;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(14px) scale(0.99);
+    transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow: hidden;
+  }
+  .slide.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+    z-index: 2;
+  }
+
+  .anim {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .slide.active .anim { opacity: 1; transform: translateY(0); }
+  .slide.active .d1 { transition-delay: 0.08s; }
+  .slide.active .d2 { transition-delay: 0.18s; }
+  .slide.active .d3 { transition-delay: 0.28s; }
+  .slide.active .d4 { transition-delay: 0.38s; }
+
+  .aura {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(24,255,59,0.75) 0%, rgba(24,255,59,0.30) 38%, rgba(24,255,59,0) 72%);
+    filter: blur(26px);
+    pointer-events: none;
+    z-index: 0;
+    animation: breathe 6s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%, 100% { transform: scale(1); opacity: 0.88; }
+    50% { transform: scale(1.07); opacity: 1; }
+  }
+
+  /* Brand lockup with minimal vector leaf-node mark */
+  .brand-lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    z-index: 4;
+  }
+  .brand-lockup span {
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -0.9px;
+    color: var(--ink);
+  }
+
+  /* Top 4-Chapter Progress Nav */
+  .chapter-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    position: relative;
+    z-index: 4;
+    padding: 0 8px;
+  }
+  .chap {
+    position: relative;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #9CA3AF;
+    cursor: pointer;
+    padding: 6px 12px;
+    transition: color 0.3s ease;
+    user-select: none;
+  }
+  .chap:hover { color: var(--ink); }
+  .chap.on { color: var(--ink); font-weight: 700; }
+  .chap.on::before {
+    content: "";
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 96px; height: 96px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(24,255,59,0.72) 0%, rgba(24,255,59,0.24) 45%, rgba(24,255,59,0) 72%);
+    filter: blur(10px);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .corner-meta {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--muted);
+    position: relative;
+    z-index: 4;
+  }
+  .mini-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    color: #374151;
+  }
+
+  /* Typography */
+  .big-statement {
+    font-size: 48px;
+    font-weight: 500;
+    letter-spacing: -1.6px;
+    line-height: 1.15;
+    color: var(--ink);
+    max-width: 990px;
+    position: relative;
+    z-index: 3;
+  }
+  .h2 {
+    font-size: 44px;
+    font-weight: 500;
+    letter-spacing: -1.4px;
+    line-height: 1.12;
+    color: var(--ink);
+  }
+  .body-copy {
+    font-size: 17.5px;
+    line-height: 1.54;
+    color: #4B5563;
+    max-width: 480px;
+  }
+  .body-copy strong { color: var(--ink); font-weight: 600; }
+
+  .stat-card {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    padding: 22px 30px;
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.03);
+  }
+  .stat-num {
+    font-size: 40px;
+    font-weight: 600;
+    letter-spacing: -1.4px;
+    color: var(--ink);
+    min-width: 205px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .stat-num.green { color: var(--glow-deep); }
+  .stat-lbl { font-size: 15px; color: #4B5563; line-height: 1.4; }
+  .stat-lbl strong { color: var(--ink); display: block; font-size: 16px; margin-bottom: 2px; }
+
+  /* Tablet / Phone Frame */
+  .phone {
+    width: 274px;
+    height: 484px;
+    background: #FFFFFF;
+    border: 5.5px solid #0B0D10;
+    border-radius: 38px;
+    box-shadow: 0 28px 65px rgba(15, 23, 42, 0.16);
+    padding: 20px 22px 22px 22px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 3;
+  }
+  .phone-notch {
+    width: 68px; height: 14px;
+    background: #0B0D10;
+    border-radius: 10px;
+    position: absolute;
+    top: 8px; left: 50%;
+    transform: translateX(-50%);
+  }
+  .phone-serif {
+    font-family: var(--font-serif);
+    font-size: 30px;
+    line-height: 1.18;
+    color: var(--ink);
+    letter-spacing: -0.4px;
+    margin: auto 0;
+  }
+  .phone-btn {
+    border: 1.2px solid #9CA3AF;
+    border-radius: 999px;
+    padding: 11px 18px;
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--ink);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #FFFFFF;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .phone-btn:hover { background: #0B0D10; color: #FFFFFF; border-color: #0B0D10; }
+
+  /* Clinic Laptop/Tablet Screen Frame */
+  .cockpit {
+    width: 100%;
+    background: #FFFFFF;
+    border: 4px solid #0B0D10;
+    border-radius: 18px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.12);
+    padding: 20px 24px;
+    position: relative;
+    z-index: 3;
+  }
+
+  .sim-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+    padding: 11px 20px;
+    border-radius: 999px;
+    border: 1.5px solid var(--ink);
+    background: var(--ink);
+    color: #FFFFFF;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .sim-btn:hover { background: var(--glow-deep); border-color: var(--glow-deep); color: #0B0D10; }
+
+  .nav-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid #E5E7EB;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    z-index: 20;
+    color: var(--ink);
+    font-size: 18px;
+    transition: all 0.2s ease;
+    user-select: none;
+  }
+  .nav-arrow:hover { transform: translateY(-50%) scale(1.07); background: #FFFFFF; border-color: #111827; }
+  .nav-arrow.prev { left: 16px; }
+  .nav-arrow.next { right: 16px; }
+  .nav-arrow.hidden { opacity: 0.22; pointer-events: none; }
+
+  .hud-bar {
+    position: absolute;
+    bottom: 13px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255,255,255,0.9);
+    backdrop-filter: blur(8px);
+    border: 1px solid #E5E7EB;
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #4B5563;
+    z-index: 20;
+  }
+  .hud-bar button {
+    background: none; border: none; color: var(--ink);
+    font-family: var(--font-sans); font-size: 12px; font-weight: 700;
+    cursor: pointer; padding: 2px 6px; border-radius: 999px;
+  }
+  .hud-bar button:hover { background: #F3F4F6; }
+
+  /* Competitive Table */
+  .comp-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid #E5E7EB;
+    font-size: 14px;
+  }
+  .comp-tbl th {
+    background: #0B0D10;
+    color: #FFFFFF;
+    padding: 13px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .comp-tbl th:first-child { text-align: left; padding-left: 18px; }
+  .comp-tbl td {
+    padding: 13px 12px;
+    text-align: center;
+    border-bottom: 1px solid #E5E7EB;
+    color: #4B5563;
+  }
+  .comp-tbl td:first-child { text-align: left; padding-left: 18px; color: #111827; font-weight: 600; }
+  .comp-tbl tr.win td {
+    background: #F0FDF4;
+    color: #0B0D10;
+    font-weight: 700;
+    border-bottom: none;
+  }
+  .chk {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: #00D924; color: #0B0D10; font-weight: 800; font-size: 13px;
+  }
+  .part {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    background: #F3F4F6; color: #6B7280; font-size: 11.5px; font-weight: 600;
+  }
+  .no { color: #CBD5E1; font-weight: 700; font-size: 16px; }
+
+  /* Pricing Table */
+  .price-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid #E5E7EB;
+  }
+  .price-tbl th {
+    background: #0B0D10;
+    color: #FFFFFF;
+    padding: 14px 16px;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+    border-right: 1px solid #2D323A;
+  }
+  .price-tbl th:last-child { border-right: none; }
+  .price-tbl td {
+    padding: 16px 16px;
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #374151;
+    border-right: 1px solid #E5E7EB;
+    border-bottom: 1px solid #E5E7EB;
+  }
+  .price-tbl td:last-child { border-right: none; }
+  .price-tbl tr.price-row td {
+    background: #F8F9FA;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--ink);
+    padding: 14px 16px;
+    border-bottom: none;
+  }
+
+  .cols-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 50px;
+    align-items: center;
+    flex: 1;
+    position: relative;
+    z-index: 3;
+  }
+  .cols-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    position: relative;
+    z-index: 3;
+  }
+  .float-card {
+    background: #FFFFFF;
+    border: 1px solid #EAECEF;
+    border-radius: 16px;
+    padding: 22px 24px;
+    box-shadow: 0 12px 36px rgba(15, 23, 42, 0.05);
+  }
+
+  @page { size: 338.67mm 190.5mm; margin: 0; }
+  @media print {
+    html, body { width: 338.67mm; height: auto; background: #FFFFFF; overflow: visible; }
+    .stage { display: block; width: 338.67mm; height: auto; padding: 0; }
+    .deck-frame { width: 338.67mm; aspect-ratio: auto; border-radius: 0; box-shadow: none; overflow: visible; }
+    .nav-arrow, .hud-bar, .sim-btn { display: none !important; }
+    .slide {
+      position: relative !important; inset: auto !important;
+      width: 338.67mm !important; height: 190.5mm !important;
+      opacity: 1 !important; pointer-events: auto !important; transform: none !important;
+      page-break-after: always; break-after: page;
+    }
+    .slide:last-of-type { page-break-after: auto; break-after: auto; }
+    .anim { opacity: 1 !important; transform: none !important; }
+    .aura { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="deck-frame" id="deck">
+
+    <button class="nav-arrow prev" id="btnPrev" aria-label="Previous slide">&#8249;</button>
+    <button class="nav-arrow next" id="btnNext" aria-label="Next slide">&#8250;</button>
+
+    <div class="hud-bar">
+      <span id="slideCounter">01 / 15</span>
+      <span style="color:#D1D5DB;">|</span>
+      <button onclick="goTo(0)">Cover</button>
+      <button onclick="window.print()">Save PDF</button>
+      <button onclick="toggleFS()">Fullscreen</button>
+    </div>
+
+    <!-- ==================== SLIDE 01: COVER ==================== -->
+    <section class="slide active" data-chap="0">
+      <div class="aura" style="width:360px; height:360px; right:255px; top:165px;"></div>
+      <div class="aura" style="width:220px; height:220px; left:-90px; top:170px; opacity:0.65;"></div>
+      <div class="aura" style="width:140px; height:140px; right:120px; top:-65px; opacity:0.55;"></div>
+
+      <div class="brand-lockup anim d1">
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+          <path d="M18 3C10 8 6 15 6 22C6 28.6 11.4 33 18 33C24.6 33 30 28.6 30 22C30 15 26 8 18 3Z" fill="#0B0D10"/>
+          <path d="M18 9V27" stroke="#18FF3B" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="18" cy="18" r="3.2" fill="#18FF3B"/>
+        </svg>
+        <span>ayupredict.</span>
+      </div>
+
+      <div style="flex:1; display:flex; align-items:center; justify-content:center; gap:24px; position:relative; z-index:3;">
+        <div class="anim d1" style="font-size:78px; font-weight:500; letter-spacing:-3px; line-height:1;">ayu</div>
+        <div class="anim d2" style="width:82px; height:3.5px; background:#0B0D10;"></div>
+
+        <div class="phone anim d2">
+          <div class="phone-notch"></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
+            <span style="font-weight:800; font-size:14px; letter-spacing:-0.4px;">ayupredict.</span>
+            <span style="font-size:10.5px; font-weight:700; color:#00C83C;">&#9679; OFFLINE</span>
+          </div>
+          <div class="phone-serif">Source-grounded<br>Ayurveda AI<br>co-pilot.<br>Powered by<br>AyurParam 2.9B.</div>
+          <button class="phone-btn" onclick="nextSlide()"><span>Explore</span><span>&rarr;</span></button>
+        </div>
+
+        <div class="anim d2" style="width:82px; height:3.5px; background:#0B0D10;"></div>
+        <div class="anim d3" style="font-size:78px; font-weight:500; letter-spacing:-3px; line-height:1;">param</div>
+      </div>
+
+      <div class="corner-meta anim d4">
+        <span>Techfest 2026–27 &middot; AyushTech Innovate (IIT Bombay &times; Ministry of Ayush &times; AIIA)</span>
+        <span>Open Source (MIT / Apache-2.0)</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 02: AGENDA ==================== -->
+    <section class="slide" data-chap="0">
+      <div class="h2 anim d1" style="margin-top:6px;">Agenda</div>
+      <div style="flex:1; display:grid; grid-template-columns:repeat(4,1fr); align-items:center; text-align:center; position:relative; z-index:3;">
+        <div class="anim d1" style="position:relative; cursor:pointer;" onclick="goTo(2)">
+          <div class="aura" style="width:170px; height:170px; left:50%; top:50%; transform:translate(-50%,-50%); animation:none;"></div>
+          <div style="font-size:24px; font-weight:500; position:relative; z-index:2;">01–problem</div>
+        </div>
+        <div class="anim d2" style="position:relative; cursor:pointer;" onclick="goTo(5)">
+          <div class="aura" style="width:170px; height:170px; left:50%; top:50%; transform:translate(-50%,-50%); animation:none;"></div>
+          <div style="font-size:24px; font-weight:500; position:relative; z-index:2;">02–solution</div>
+        </div>
+        <div class="anim d3" style="position:relative; cursor:pointer;" onclick="goTo(9)">
+          <div class="aura" style="width:170px; height:170px; left:50%; top:50%; transform:translate(-50%,-50%); animation:none;"></div>
+          <div style="font-size:24px; font-weight:500; position:relative; z-index:2;">03–safety &amp; rag</div>
+        </div>
+        <div class="anim d4" style="position:relative; cursor:pointer;" onclick="goTo(11)">
+          <div class="aura" style="width:170px; height:170px; left:50%; top:50%; transform:translate(-50%,-50%); animation:none;"></div>
+          <div style="font-size:24px; font-weight:500; position:relative; z-index:2;">04–scale</div>
+        </div>
+      </div>
+      <div class="corner-meta"><span class="mini-brand">ayupredict.</span><span>02 / 15</span></div>
+    </section>
+
+    <!-- ==================== SLIDE 03: 01–PROBLEM ONE-SENTENCE HOOK ==================== -->
+    <section class="slide" data-chap="1">
+      <div class="chapter-nav">
+        <span class="chap on" onclick="goTo(2)">01–problem</span>
+        <span class="chap" onclick="goTo(5)">02–solution</span>
+        <span class="chap" onclick="goTo(9)">03–safety &amp; rag</span>
+        <span class="chap" onclick="goTo(11)">04–scale</span>
+      </div>
+      <div style="flex:1; display:flex; flex-direction:column; justify-content:center; padding-bottom:44px;">
+        <div class="big-statement anim d1">
+          Rural AYUSH doctors see 80+ patients a day in 3-minute visits — with zero time to cross-check classical Sanskrit texts or herb-drug risks.
+        </div>
+        <div class="body-copy anim d2" style="margin-top:32px; max-width:760px;">
+          Meanwhile, patients speak local dialects and hide anxiety (<em>Chittodvega</em>) or insomnia (<em>Anidra</em>) behind physical complaints — while generic AI chatbots hallucinate fake verses and dangerous herbs.
+        </div>
+      </div>
+      <div class="corner-meta"><span class="mini-brand">ayupredict.</span><span>03 / 15</span></div>
+    </section>
+
+    <!-- ==================== SLIDE 04: WHY NOW? (3 CONVERGING SHIFTS) ==================== -->
+    <section class="slide" data-chap="1">
+      <div class="chapter-nav">
+        <span class="chap on" onclick="goTo(2)">01–problem</span>
+        <span class="chap" onclick="goTo(5)">02–solution</span>
+        <span class="chap" onclick="goTo(9)">03–safety &amp; rag</span>
+        <span class="chap" onclick="goTo(11)">04–scale</span>
+      </div>
+      <div class="cols-2">
+        <div style="display:flex; flex-direction:column; height:100%; justify-content:space-between; padding:8px 0 12px 0;">
+          <div class="h2 anim d1">Why solve this<br>right now?</div>
+          <div class="anim d2" style="display:flex; flex-direction:column; gap:14px;">
+            <div style="display:flex; gap:14px; align-items:flex-start; padding:13px 16px; border:1px solid #E5E7EB; border-radius:12px;">
+              <span style="background:#00D924; color:#0B0D10; font-weight:800; font-size:11px; padding:4px 9px; border-radius:999px; white-space:nowrap;">MODEL SHIFT</span>
+              <div style="font-size:15px; color:#374151; line-height:1.4;">IIT Bombay's open-source <strong>AyurParam 2.9B</strong> finally runs 4-bit offline on a ₹20K clinic PC (&lt;8 GB RAM).</div>
+            </div>
+            <div style="display:flex; gap:14px; align-items:flex-start; padding:13px 16px; border:1px solid #E5E7EB; border-radius:12px;">
+              <span style="background:#0B0D10; color:#FFF; font-weight:800; font-size:11px; padding:4px 9px; border-radius:999px; white-space:nowrap;">POLICY SHIFT</span>
+              <div style="font-size:15px; color:#374151; line-height:1.4;"><strong>Ministry of Ayush, ABDM &amp; Tele-MANAS (14416)</strong> are digitizing 12,500+ AYUSH health centres nationwide.</div>
+            </div>
+            <div style="display:flex; gap:14px; align-items:flex-start; padding:13px 16px; border:1px solid #E5E7EB; border-radius:12px;">
+              <span style="background:#FEF2F2; color:#DC2626; font-weight:800; font-size:11px; padding:4px 9px; border-radius:999px; white-space:nowrap;">SAFETY CRISIS</span>
+              <div style="font-size:15px; color:#374151; line-height:1.4;">Generic LLMs invent Sanskrit shlokas &amp; suggest <em>Pippali</em> in bleeding disorders or <em>Guggulu</em> with blood thinners.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Clean Visual Diagram: Generic AI vs Grounded Ayurveda -->
+        <div class="float-card anim d3" style="padding:26px;">
+          <svg width="100%" viewBox="0 0 460 320" xmlns="http://www.w3.org/2000/svg">
+            <text x="0" y="20" font-size="12.5" font-weight="800" fill="#DC2626">WHY COMMERCIAL AI FAILS CLINICALLY</text>
+            <rect x="0" y="34" width="460" height="58" rx="10" fill="#FEF2F2" stroke="#FECACA"/>
+            <text x="16" y="58" font-size="14.5" font-weight="700" fill="#991B1B">1. Hallucinated Sanskrit Shlokas</text>
+            <text x="16" y="78" font-size="12.5" fill="#7F1D1D">Invents fake Charaka verses &amp; unverified herbal mixes</text>
+
+            <rect x="0" y="104" width="460" height="58" rx="10" fill="#F8F9FA" stroke="#E5E7EB"/>
+            <text x="16" y="128" font-size="14.5" font-weight="700" fill="#0B0D10">2. Prakriti &amp; Contraindication Blindness</text>
+            <text x="16" y="148" font-size="12.5" fill="#4B5563">Misses pregnancy, pediatric, seasonal &amp; Raktapitta risks</text>
+
+            <rect x="0" y="174" width="460" height="58" rx="10" fill="#F8F9FA" stroke="#E5E7EB"/>
+            <text x="16" y="198" font-size="14.5" font-weight="700" fill="#0B0D10">3. Zero Herb-Allopathic Interaction Guard</text>
+            <text x="16" y="218" font-size="12.5" fill="#4B5563">Combines Guggulu / Ashwagandha with statins or thinners</text>
+
+            <rect x="0" y="246" width="460" height="62" rx="10" fill="#0B0D10"/>
+            <text x="16" y="272" font-size="14.5" font-weight="700" fill="#18FF3B">AyuPredict-Param Fix: 0% Autonomous Prescribing</text>
+            <text x="16" y="293" font-size="12.5" fill="#D1D5DB">Source-cited Samhita RAG + Strict Vaidya Sign-Off</text>
+          </svg>
+        </div>
+      </div>
+      <div class="corner-meta"><span class="mini-brand">ayupredict.</span><span>04 / 15</span></div>
+    </section>
+
+    <!-- ==================== SLIDE 05: THE PROBLEM IN NUMBERS ==================== -->
+    <section class="slide" data-chap="1">
+      <div class="chapter-nav">
+        <span class="chap on" onclick="goTo(2)">01–problem</span>
+        <span class="chap" onclick="goTo(5)">02–solution</span>
+        <span class="chap" onclick="goTo(9)">03–safety &amp; rag</span>
+        <span class="chap" onclick="goTo(11)">04–scale</span>
+      </div>
+      <div class="cols-2" style="gap:46px;">
+        <div style="display:flex; flex-direction:column; height:100%; justify-content:space-between; padding:8px 0 18px 0;">
+          <div class="h2 anim d1">The problem in<br>numbers</div>
+          <div class="body-copy anim d2">
+            India's registered Vaidyas carry a massive frontline patient load across rural &amp; semi-urban centres — needing a <strong>&lt;3-second, source-verified co-pilot</strong> that works completely offline.
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div class="stat-card anim d1">
+            <div class="stat-num">80+ / day</div>
+            <div class="stat-lbl"><strong>Rural AYUSH OPD Load</strong>Just 3 minutes per patient consultation</div>
+          </div>
+          <div class="stat-card anim d2">
+            <div class="stat-num">7.5 Lakh+</div>
+            <div class="stat-lbl"><strong>Registered AYUSH Practitioners</strong>Serving 12,500+ Ayushman Arogya Mandirs</div>
+          </div>
+          <div class="stat-card anim d3">
+            <div class="stat-num green">0%</div>
+            <div class="stat-lbl"><strong>Acceptable Medical Hallucination</strong>Every herb &amp; diagnosis must cite a classical shloka</div>
+          </div>
+        </div>
+      </div>
+      <div class="corner-meta"><span class="mini-brand">ayupredict.</span><span>05 / 15</span></div>
+    </section>
+
+    <!-- ==================== SLIDE 06: 02–SOLUTION ONE-LINE HOOK ==================== -->
+    <section class="slide" data-chap="2">
+      <div class="chapter-nav">
+        <span class="chap" onclick="goTo(2)">01–problem</span>
+        <span class="chap on" onclick="goTo(5)">02–solution</span>
+        <span class="chap" onclick="goTo(9)">03–safety &amp; rag</span>
+        <span class="chap" onclick="goTo(11)">04–scale</span>
+      </div>
+      <div style="flex:1; display:flex; flex-direction:column; justify-content:center; padding-bottom:44px;">
+        <div class="big-statement anim d1">
+          AyuPredict-Param turns vernacular patient speech into a source-cited Ayurvedic clinical brief in under 3 seconds.
+        </div>
+        <div class="body-copy anim d2" style="margin-top:32px; max-width:780px;">
+          Built on <strong>IIT Bombay's AyurParam 2.9B</strong> + authenticated <strong>Charaka, Sushruta &amp; Ashtanga Hridaya RAG</strong> — mapping <em>Nidana Panchaka</em>, deterministic <em>Sadhya-Asadhya</em> prognosis, and herb-drug safety for Vaidya sign-off.
+        </div>
+      </div>
+      <div class="corner-meta"><span class="mini-brand">ayupredict.</span><span>06 / 15</span></div>
+    </section>
+
+    <!-- ==================== SLIDE 07: LIVE DEMO #1 — VERNACULAR PATIENT WALKTHROUGH ==================== -->
+    <section class="slide" data-chap="2">
+      <div class="chapter-nav">
+        <span class="chap" onclick="goTo(2)">01–problem</span>
+        <span class="chap on" onclick="goTo(5)">02–solution</span>
+        <span class="chap" onclick="goTo(9)">03–safety &amp; rag</span>
+        <span class="chap" onclick="goTo(11)">04–scale</span>
+      </div>
+      <div class="cols-2">
+        <div style="display:flex; flex-direction:column; justify-content:space-between; height:100%; padding:12px 0 24px 0;">
+          <div class="h2 anim d1">Dialect to Samhita<br>in 3 seconds</div>
+          <div class="anim d2">
+            <div class="body-copy">
+              Patients speak freely in <strong>Marathi, Hindi, Tamil, Malayalam, or English</strong> — even anonymously under a Masked ID. Our Clinical Tokenizer maps vague complaints straight to classical Ayurvedic concepts with exact shloka citations.
+            </div>
+            <button class="sim-btn" onclick="togglePatientCase()">&#9889; Switch Case: Marathi Gut-Mind vs. Crisis</button>
+          </div>
+        </div>
+
+        <div class="anim d3" style="position:relative;">
+          <div class="aura" style="width:280px; height:280px; left:50%; top:50%; transform:translate(-50%,-50%); animation:none; opacity:0.55;"></div>
+          <div class="cockpit" id="patientBox">
+            <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; margin-bottom:14px;">
+              <span>PATIENT INTAKE &middot; MASKED ID: MANAS-4092</span>
+              <span style="color:#00C83C;">&#9679; MARATHI VOICE</span>
+            </div>
+            <div style="background:#F8F9FA; border:1px solid #E5E7EB; border-radius:10px; padding:14px; font-family:var(--font-serif); font-size:18px; line-height:1.35; margin-bottom:14px;">
+              "For months, burning stomach and sour belching. I cannot sleep until 3 AM, mind racing with worry."
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+              <div style="background:#F0FDF4; border:1px solid #BBF7D0; border-radius:8px; padding:10px 12px;">
+                <div style="font-size:11px; font-weight:800; color:#00A832;">CLINICAL MAPPING</div>
+                <div style="font-size:13.5px; font-weight:700; margin-top:3px;">Urdhvaga Amlapitta</div>
+                <div style="font-size:12.5px; color:#374151;">+ Chittodvega &amp; Anidra</div>
+              </div>
+              <div style="background:#F8F9FA; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px;">
+                <div style="font-size:11px; font-weight:800; color:#4B5563;">PROGNOSIS (RULE ENGINE)</div>
+                <div style="font-size:13.5px; font-weight:700; margin-top:3px;">Sukha-Sadhya</div>
+                <div style="font-size:12.5px; color:#374151;">Curable · Vata-Pitta</div>
+              </div>
+            </div>
+            <div style="background:#0B0D10; color:#FFFFFF; border-radius:8px; padding:10px 14px; font-size:12.5px;">
+              <span style="color:#18FF3B; font-weight:800;">VERIFIED SOURCE:</span> Charaka Samhita, Sutra Sthana Ch. 21 (Vata-Pitta sleep pacification)
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="corner-meta"><span class="mini-brand">ayupredict.</span><span>07 / 15</span></div>
+    </section>
+
+    <!-- ==================== SLIDE 08: LIVE DEMO #2 — VAIDYA DECISION COCKPIT ==================== -->
+    <section class="slide" data-chap="2">
+      <div class="chapter-nav">
+        <span class="chap" onclick="goTo(2)">01–problem</span>
+        <span class="chap on" onclick="goTo(5)">02–solution</span>
+        <span class="chap" onclick="goTo(9)">03–safety &amp; rag</span>
+        <span class="chap" onclick="goTo(11)">04–scale</span>
+      </div>
+      <div class="cols-2">
+        <div class="anim d1" style="position:relative;">
+          <div class="aura" style="width:280px; height:280px; left:50%; top:50%; transform:translate(-50%,-50%); animation:none; opacity:0.55;"></div>
+          <div class="cockpit">
+            <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; margin-bottom:12px;">
+              <span>VAIDYA DECISION COCKPIT</span>
+              <span id="signStatus" style="color:#00C83C;">&#9679; DRAFT FOR REVIEW</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:9px; margin-bottom:12px;">
+              <div style="padding:10px 12px; background:#F8F9FA; border-radius:8px; border:1px solid #E5E7EB;">
+                <div style="font-size:11px; font-weight:800; color:#6B7280;">VERIFIED FORMULATIONS (API PHARMACOPOEIA)</div>
+                <div style="font-size:13px; color:#0B0D10; margin-top:3px; line-height:1.45;">
+                  <strong>Kamadudha Rasa (Mukta Yukta):</strong> 250 mg (acute acidity)<br>
+                  <strong>Saraswatarishta:</strong> 20 ml w/ water after meals<br>
+                  <strong>Shankhapushpi Churna:</strong> 3 g w/ warm milk at night
+                </div>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
+                <div style="padding:9px 11px; background:#F0FDF4; border:1px solid #BBF7D0; border-radius:8px; font-size:12.2px;">
+                  <strong style="color:#00A832;">Anupana &amp; Pathya:</strong><br>Warm cow's milk; old rice &amp; pomegranate. Avoid chilies/late dinner.
+                </div>
+                <div style="padding:9px 11px; background:#F8F9FA; border:1px solid #D1D5DB; border-radius:8px; font-size:12.2px;">
+                  <strong style="color:#0B0D10;">Safety Check: <span style="color:#00A832;">Passed</span></strong><br>0 herb-drug conflicts &middot; Pregnancy/Pediatric checked.
+                </div>
+              </div>
+            </div>
+            <div id="signBar" style="background:#0B0D10; color:#FFFFFF; text-align:center; padding:11px; border-radius:999px; font-size:13px; font-weight:700; cursor:pointer;" onclick="toggleSignOff()">
+              ONE-CLICK VAIDYA SIGN-OFF &amp; DIGITAL PRESCRIPTION
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; justify-content:space-between; height:100%; padding:12px 0 24px 0;">
+          <div class="h2 anim d2">Doctor-in-the-loop.<br>Never autonomous.</div>
+          <div class="anim d3">
+            <div class="body-copy">
+              AyurParam prepares a complete classical draft — <strong>formulations, Anupana carrier, Pathya-Apathya diet, and contraindication alerts</strong> — and waits for a licensed BAMS/MD Vaidya to edit and digitally sign with one click.
+            </div>
+            <button class="sim-btn" onclick="toggleSignOff()">&#10003; Simulate 1-Click Vaidya Sign-Off</button>
+          </div>
+        </div>
+      </div>
+      <div class="corner-meta"><span class="mini-brand">ayupredict.</span><span>08 / 15</span></div>
+    </section>
+
+    <!-- ==================== SLIDE 09: COMPETITIVE LANDSCAPE MATRIX ==================== -->
+    <section class="slide" data-chap="2">
+      <div class="chapter-nav">
+        <span class="chap" onclick="goTo(2)">01–problem</span>
+        <span class="chap on" onclick="goTo(5)">02–solution</span>
+        <span class="chap" onclick="goTo(9)">03–safety &amp; rag</span>
+        <span class="chap" onclick="goTo(11)">04–scale</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:20px;">
+        <div class="h2 anim d1">Why AyuPredict-Param stands alone</div>
+        <div class="anim d1" style="font-size:14px; font-weight:700; color:#00C83C;">Clinical Safety &amp; Traceability Comparison</div>
+      </div>
+
+      <table class="comp-tbl anim d2">
+        <thead>
+          <tr>
+            <th style="width:26%;">Existing Tool</th>
+            <th style="width:12%;">AyurParam 2.9B Core</th>
+            <th style="width:13%;">Exact Shloka Citations</th>
+            <th style="width:13%;">Herb-Drug &amp; Prakriti Guard</th>
+            <th style="width:12%;">100% Offline Edge</th>
+            <th style="width:12%;">Indian Dialects</th>
+            <th style="width:12%;">Vaidya Sign-Off</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>ChatGPT / Commercial LLMs</td>
+            <td><span class="no">&mdash;</span></td>
+            <td><span class="part">Hallucinates</span></td>
+            <td><span class="no">&mdash;</span></td>
+            <td><span class="no">&mdash;</span></td>
+            <td><span class="part">Partial</span></td>
+            <td><span class="no">&mdash;</span></td>
+          </tr>
+          <tr>
+            <td>Consumer Wellness / Prakriti Apps</td>
+            <td><span class="no">&mdash;</span></td>
+            <td><span class="no">&mdash;</span></td>
+            <td><span class="no">&mdash;</span></td>
+            <td><span class="no">&mdash;</span></td>
+            <td><span class="part">EN / HI</span></td>
+            <td><span class="no">&mdash;</span></td>
+          </tr>
+          <tr>
+            <td>Legacy Clinic EMR Software</td>
+            <td><span class="no">&mdash;</span></td>
+            <td><span class="no">&mdash;</span></td>
+            <td><span class="no">&mdash;</span></td>
+            <td><span class="part">Local DB</span></td>
+            <td><span class="no">&mdash;</span></td>
+            <td><span class="chk">&#10003;</span></td>
+          </tr>
+          <tr class="win">
+            <td>AyuPredict-Param (MIT / Apache-2.0)</td>
+            <td><span class="chk">&#10003;</span></td>
+            <td><span class="chk">&#10003;</span></td>
+            <td><span class="chk">&#10003;</span></td>
+            <td><span class="chk">&#10003;</span></td>
+            <td><span class="chk">&#10003;</span></td>
+            <td><span class="chk">&#10003;</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="anim d3" style="margin-top:20px; font-size:15px; color:#374151; text-align:center;">
+        <strong>Our Moat:</strong> Co-designed by a licensed <strong>BAMS Vaidya (NCISM)</strong> and an <strong>AI Systems Engineer</strong> — combining authentic <em>Nidana Panchaka</em> logic with deterministic clinical guardrails.
+      </div>
+
+      <div class="corner-meta"><span class="mini-brand">ayupredict.</span><span>09 / 15</span></div>
+    </section>
+
+    <!-- ==================== SLIDE 10: 03–SAFETY & RAG ARCHITECTURE ==================== -->
+    <section class="slide" data-chap="3">
+      <div class="chapter-nav">
+        <span class="chap" onclick="goTo(2)">01–problem</span>
+        <span class="chap" onclick="goTo(5)">02–solution</span>
+        <span class="chap on" onclick="goTo(9)">03–safety &amp; rag</span>
+        <span class="chap" onclick="goTo(11)">04–scale</span>
+      </div>
+      <div class="h2 anim d1" style="margin-bottom:6px;">Source-grounded offline architecture</div>
+      <div class="body-copy anim d1" style="max-width:780px; margin-bottom:22px;">4-bit quantized <strong>AyurParam 2.9B</strong> + authenticated Samhita vector &amp; graph RAG running on a single <strong>₹20,000 clinic PC</strong> with async ABDM sync.</div>
+
+      <div class="float-card anim d2" style="padding:24px 26px; margin-bottom:20px;">
+        <svg width="100%" viewBox="0 0 1060 128" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="14" width="215" height="98" rx="12" fill="#F8F9FA" stroke="#E5E7EB" stroke-width="1.5"/>
+          <text x="113" y="44" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6B7280">1 · VERNACULAR INTAKE</text>
+          <text x="113" y="70" text-anchor="middle" font-size="17.5" font-weight="700" fill="#0B0D10">Voice / Text + PII</text>
+          <text x="113" y="92" text-anchor="middle" font-size="12" fill="#4B5563">Masked ID · Local Dialects</text>
+
+          <line x1="226" y1="63" x2="266" y2="63" stroke="#0B0D10" stroke-width="2.2"/>
+          <polygon points="266,57 278,63 266,69" fill="#0B0D10"/>
+
+          <rect x="282" y="14" width="225" height="98" rx="12" fill="#FFFFFF" stroke="#00D924" stroke-width="2"/>
+          <text x="394" y="44" text-anchor="middle" font-size="12.5" font-weight="700" fill="#00A832">2 · CLINICAL TOKENIZER</text>
+          <text x="394" y="70" text-anchor="middle" font-size="17.5" font-weight="700" fill="#0B0D10">Nidana Panchaka</text>
+          <text x="394" y="92" text-anchor="middle" font-size="12" fill="#4B5563">Maps dialect &rarr; Dosha / Agni</text>
+
+          <line x1="512" y1="63" x2="552" y2="63" stroke="#00D924" stroke-width="2.2"/>
+          <polygon points="552,57 564,63 552,69" fill="#00D924"/>
+
+          <rect x="568" y="14" width="225" height="98" rx="12" fill="#0B0D10"/>
+          <text x="680" y="44" text-anchor="middle" font-size="12.5" font-weight="700" fill="#18FF3B">3 · AYURPARAM 2.9B + RAG</text>
+          <text x="680" y="70" text-anchor="middle" font-size="17.5" font-weight="700" fill="#FFFFFF">Charaka / Sushruta</text>
+          <text x="680" y="92" text-anchor="middle" font-size="12" fill="#D1D5DB">Exact Shloka + Samprapti</text>
+
+          <line x1="798" y1="63" x2="838" y2="63" stroke="#0B0D10" stroke-width="2.2"/>
+          <polygon points="838,57 850,63 838,69" fill="#0B0D10"/>
+
+          <rect x="854" y="14" width="200" height="98" rx="12" fill="#F0FDF4" stroke="#00D924" stroke-width="1.8"/>
+          <text x="954" y="44" text-anchor="middle" font-size="12.5" font-weight="700" fill="#00A832">4 · SAFETY &amp; COCKPIT</text>
+          <text x="954" y="70" text-anchor="middle" font-size="17.5" font-weight="700" fill="#0B0D10">Vaidya Sign-Off</text>
+          <text x="954" y="92" text-anchor="middle" font-size="12" fill="#374151">Contraindications + ABDM</text>
+        </svg>
+      </div>
+
+      <div class="float-card anim d3" style="display:grid; grid-template-columns:repeat(4,1fr); text-align:center; padding:20px 16px;">
+        <div style="border-right:1px solid #E5E7EB;"><div style="font-size:36px; font-weight:700; color:#00C83C;">&lt;3 sec</div><div style="font-size:13.5px; color:#4B5563; margin-top:4px;">Dialect to Cited Draft</div></div>
+        <div style="border-right:1px solid #E5E7EB;"><div style="font-size:36px; font-weight:700; color:#0B0D10;">&lt;8 GB</div><div style="font-size:13.5px; color:#4B5563; margin-top:4px;">RAM (4-bit Quantized)</div></div>
+        <div style="border-right:1px solid #E5E7EB;"><div style="font-size:36px; font-weight:700; color:#00C83C;">100%</div><div style="font-size:13.5px; color:#4B5563; margin-top:4px;">Offline Rural Ready</div></div>
+        <div><div style="font-size:36px; font-weight:700; color:#0B0D10;">MIT</div><div style="font-size:13.5px; color:#4B5563; margin-top:4px;">Open-Source License</div></div>
+      </div>
+
+      <div class="corner-meta"><span class="mini-brand">ayupredict.</span><span>10 / 15</span></div>
+    </section>
+
+    <!-- ==================== SLIDE 11: DETERMINISTIC PROGNOSIS & SAFETY GUARDRAILS ==================== -->
+    <section class="slide" data-chap="3">
+      <div class="chapter-nav">
+        <span class="chap" onclick="goTo(2)">01–problem</span>
+        <span class="chap" onclick="goTo(5)">02–solution</span>
+        <span class="chap on" onclick="goTo(9)">03–safety &amp; rag</span>
+        <span class="chap" onclick="goTo(11)">04–scale</span>
+      </div>
+      <div class="h2 anim d1" style="margin-bottom:8px;">Deterministic prognosis &amp; guardrails</div>
+      <div class="body-copy anim d1" style="max-width:820px; margin-bottom:22px;">Curability (<em>Sadhya-Asadhya</em>) and medical safety are enforced by classical rule engines — never left to LLM guesswork.</div>
+
+      <div class="cols-4 anim d2" style="margin-bottom:20px;">
+        <div class="float-card" style="padding:18px; border-top:4px solid #00D924;">
+          <div style="font-size:12px; font-weight:800; color:#00A832;">01 · EASILY CURABLE</div>
+          <div style="font-size:19px; font-weight:700; margin:6px 0;">Sukha-Sadhya</div>
+          <div style="font-size:13.5px; color:#4B5563; line-height:1.45;">Single Dosha, fresh onset. Mild herbs, Anupana &amp; Pathya diet.</div>
+        </div>
+        <div class="float-card" style="padding:18px; border-top:4px solid #0B0D10;">
+          <div style="font-size:12px; font-weight:800; color:#4B5563;">02 · DIFFICULT</div>
+          <div style="font-size:19px; font-weight:700; margin:6px 0;">Krichra-Sadhya</div>
+          <div style="font-size:13.5px; color:#4B5563; line-height:1.45;">Multi-Dosha, deeper Dhatu involvement. Intensive Panchakarma review.</div>
+        </div>
+        <div class="float-card" style="padding:18px; border-top:4px solid #6B7280;">
+          <div style="font-size:12px; font-weight:800; color:#6B7280;">03 · MANAGEABLE</div>
+          <div style="font-size:19px; font-weight:700; margin:6px 0;">Yapya</div>
+          <div style="font-size:13.5px; color:#4B5563; line-height:1.45;">Chronic care needing ongoing lifestyle, Rasayana &amp; follow-up tracking.</div>
+        </div>
+        <div class="float-card" style="padding:18px; border-top:4px solid #DC2626; background:#FEF2F2;">
+          <div style="font-size:12px; font-weight:800; color:#DC2626;">04 · CRITICAL / RED FLAG</div>
+          <div style="font-size:19px; font-weight:700; margin:6px 0; color:#991B1B;">Asadhya</div>
+          <div style="font-size:13.5px; color:#7F1D1D; line-height:1.45;">Halts AI flow &rarr; Immediate allopathic ER or <strong>Tele-MANAS 14416</strong>.</div>
+        </div>
+      </div>
+
+      <!-- 3 Hard Safety Pillars -->
+      <div class="float-card anim d3" style="padding:16px 24px; display:grid; grid-template-columns:repeat(3,1fr); gap:20px; background:#0B0D10; color:#FFFFFF;">
+        <div><strong style="color:#18FF3B;">Herb-Drug Guard:</strong><br><span style="font-size:13px; color:#D1D5DB;">Blocks conflicts with blood thinners, statins &amp; psychiatric meds.</span></div>
+        <div><strong style="color:#18FF3B;">Contraindication Shield:</strong><br><span style="font-size:13px; color:#D1D5DB;">Auto-checks pregnancy, pediatric dosing, seasonal &amp; Anupana rules.</span></div>
+        <div><strong style="color:#18FF3B;">Crisis Tripwire:</strong><br><span style="font-size:13px; color:#D1D5DB;">Detects self-harm / acute organ distress &rarr; Tele-MANAS 14416 + human escalation.</span></div>
+      </div>
+
+      <div class="corner-meta"><span class="mini-brand">ayupredict.</span><span>11 / 15</span></div>
+    </section>
+
+    <!-- ==================== SLIDE 12: 04–SCALE — BOTTOM-UP MARKET MATH ==================== -->
+    <section class="slide" data-chap="4">
+      <div class="chapter-nav">
+        <span class="chap" onclick="goTo(2)">01–problem</span>
+        <span class="chap" onclick="goTo(5)">02–solution</span>
+        <span class="chap" onclick="goTo(9)">03–safety &amp; rag</span>
+        <span class="chap on" onclick="goTo(11)">04–scale</span>
+      </div>
+      <div class="h2 anim d1" style="margin-bottom:18px;">Market in numbers</div>
+
+      <div class="cols-2" style="gap:34px; align-items:stretch; margin-bottom:12px;">
+        <div class="float-card anim d2" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div style="font-family:var(--font-serif); font-size:30px; line-height:1.15;">Bottom-up<br>AYUSH scale</div>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); text-align:center; gap:10px; margin:16px 0;">
+            <div style="border-right:1px solid #E5E7EB;">
+              <div style="font-size:33px; font-weight:700; color:#00C83C;">$18B+</div>
+              <div style="font-size:12.5px; color:#4B5563; margin-top:4px;">India AYUSH TAM</div>
+            </div>
+            <div style="border-right:1px solid #E5E7EB;">
+              <div style="font-size:33px; font-weight:700; color:#00C83C;">₹1,800 Cr</div>
+              <div style="font-size:12.5px; color:#4B5563; margin-top:4px;">Clinic + Digital SAM</div>
+            </div>
+            <div>
+              <div style="font-size:33px; font-weight:700; color:#00C83C;">₹45 Cr</div>
+              <div style="font-size:12.5px; color:#4B5563; margin-top:4px;">3-Yr SOM</div>
+            </div>
+          </div>
+          <div style="font-size:13px; color:#4B5563; background:#F8F9FA; padding:11px 13px; border-radius:10px; line-height:1.45;">
+            <strong>Math:</strong> 5,000 Private Clinics &times; ₹2.5K/mo (<strong>₹15 Cr</strong>) + State B2G PHCs (<strong>₹12 Cr</strong>) + Corporate/Campus Wellness (<strong>₹18 Cr</strong>) = <strong>₹45 Cr/yr</strong>.
+          </div>
+        </div>
+
+        <div class="float-card anim d3" style="display:flex; flex-direction:column; justify-content:center;">
+          <svg width="100%" viewBox="0 0 460 256" xmlns="http://www.w3.org/2000/svg">
+            <text x="10" y="20" font-size="12.5" font-weight="700" fill="#6B7280">THREE-PHASE GO-TO-MARKET ROLLOUT</text>
+            <circle cx="170" cy="140" r="90" fill="#E5E7EB"/>
+            <text x="128" y="136" text-anchor="middle" font-size="13.5" font-weight="700" fill="#374151">7.5L+</text>
+            <text x="128" y="154" text-anchor="middle" font-size="11.5" fill="#4B5563">Vaidyas in India</text>
+
+            <circle cx="290" cy="140" r="90" fill="none" stroke="#18FF3B" stroke-width="11"/>
+            <text x="304" y="136" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0B0D10">12,500+</text>
+            <text x="304" y="154" text-anchor="middle" font-size="11.5" fill="#4B5563">AYUSH HWCs</text>
+            <text x="230" y="250" text-anchor="middle" font-size="12" font-weight="600" fill="#0B0D10">Open-Source Core &rarr; AIIA / BAMS Colleges &rarr; Clinic &amp; State Scale</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="corner-meta"><span class="mini-brand">ayupredict.</span><span>12 / 15</span></div>
+    </section>
+
+    <!-- ==================== SLIDE 13: BUSINESS MODEL & MARGINS ==================== -->
+    <section class="slide" data-chap="4">
+      <div class="chapter-nav">
+        <span class="chap" onclick="goTo(2)">01–problem</span>
+        <span class="chap" onclick="goTo(5)">02–solution</span>
+        <span class="chap" onclick="goTo(9)">03–safety &amp; rag</span>
+        <span class="chap on" onclick="goTo(11)">04–scale</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:14px;">
+        <div class="h2 anim d1">Sustainable open-core model</div>
+        <div class="anim d1" style="font-size:14px; font-weight:700; color:#00C83C;">MIT Open Core &middot; Zero Cloud LLM Fees</div>
+      </div>
+
+      <table class="price-tbl anim d2" style="margin-bottom:16px;">
+        <thead>
+          <tr>
+            <th style="width:33.3%;">B2G · Public AYUSH Centres</th>
+            <th style="width:33.3%;">B2B · Private Vaidya Clinics</th>
+            <th style="width:33.3%;">B2B2C · Anonymous Wellness</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Free MIT open-source core<br>State-funded ABDM sync &amp; training<br>12,500+ Ayushman Arogya Mandirs</td>
+            <td>Turnkey offline Vaidya Cockpit<br>Vernacular voice + digital Rx<br>Herb-drug &amp; Prakriti guardrails</td>
+            <td>Masked-ID corporate/campus care<br>Verified blind Vaidya consults<br>Discreet API-verified wellness kits</td>
+          </tr>
+          <tr class="price-row">
+            <td>Open Core <span style="font-size:13px; font-weight:500; color:#6B7280;">+ Grants</span></td>
+            <td style="color:#00C83C;">₹2,500 <span style="font-size:13px; font-weight:500; color:#4B5563;">/ clinic / mo</span></td>
+            <td>₹99 <span style="font-size:13px; font-weight:500; color:#6B7280;">/ user / mo</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Pitch.com Gross Margin Donuts -->
+      <div class="float-card anim d3" style="padding:14px 28px; display:flex; align-items:center; justify-content:space-around;">
+        <div style="display:flex; align-items:center; gap:18px;">
+          <svg width="90" height="90" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="38" fill="none" stroke="#E5E7EB" stroke-width="14"/>
+            <circle cx="50" cy="50" r="38" fill="none" stroke="#18FF3B" stroke-width="14" stroke-dasharray="205 240" transform="rotate(-90 50 50)"/>
+            <text x="50" y="55" text-anchor="middle" font-size="18" font-weight="800" fill="#0B0D10">86%</text>
+          </svg>
+          <div>
+            <div style="font-size:16px; font-weight:700; color:#0B0D10;">AyuPredict-Param (Local AyurParam 2.9B)</div>
+            <div style="font-size:13px; color:#4B5563;">Runs offline on clinic PC &middot; Zero per-patient API burn</div>
+          </div>
+        </div>
+        <div style="width:1px; height:62px; background:#E5E7EB;"></div>
+        <div style="display:flex; align-items:center; gap:18px;">
+          <svg width="90" height="90" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="38" fill="none" stroke="#E5E7EB" stroke-width="14"/>
+            <circle cx="50" cy="50" r="38" fill="none" stroke="#9CA3AF" stroke-width="14" stroke-dasharray="101 240" transform="rotate(-90 50 50)"/>
+            <text x="50" y="55" text-anchor="middle" font-size="18" font-weight="800" fill="#6B7280">42%</text>
+          </svg>
+          <div>
+            <div style="font-size:16px; font-weight:700; color:#4B5563;">Cloud-Wrapper Health Chatbots</div>
+            <div style="font-size:13px; color:#6B7280;">High API costs &amp; broken in rural low-network zones</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="corner-meta"><span class="mini-brand">ayupredict.</span><span>13 / 15</span></div>
+    </section>
+
+    <!-- ==================== SLIDE 14: INTERDISCIPLINARY TEAM & SPECIFIC ASK ==================== -->
+    <section class="slide" data-chap="4">
+      <div class="chapter-nav">
+        <span class="chap" onclick="goTo(2)">01–problem</span>
+        <span class="chap" onclick="goTo(5)">02–solution</span>
+        <span class="chap" onclick="goTo(9)">03–safety &amp; rag</span>
+        <span class="chap on" onclick="goTo(11)">04–scale</span>
+      </div>
+      <div class="cols-2" style="gap:44px; align-items:stretch;">
+        <div style="display:flex; flex-direction:column; justify-content:space-between; padding:4px 0 8px 0;">
+          <div>
+            <div class="h2 anim d1" style="margin-bottom:16px;">Clinical + AI Team</div>
+            <div class="anim d2" style="display:flex; flex-direction:column; gap:14px;">
+              <div style="padding:16px 18px; border:1px solid #00D924; background:#F0FDF4; border-radius:12px;">
+                <div style="font-weight:700; font-size:17px;">Dr. Vedant Gokulchand Agrawal <span style="color:#00A832; font-size:12.5px; float:right;">Clinical Lead</span></div>
+                <div style="font-size:13.5px; color:#374151; margin-top:4px; line-height:1.4;">BAMS, Registered Vaidya (NCISM Institution). Leads classical Samhita verification, <em>Nidana Panchaka</em> mapping, <em>Sadhya-Asadhya</em> rules &amp; herb-drug safety.</div>
+              </div>
+              <div style="padding:16px 18px; border:1px solid #E5E7EB; border-radius:12px;">
+                <div style="font-weight:700; font-size:17px;">S Sidharth Unni <span style="color:#6B7280; font-size:12.5px; float:right;">Tech Lead</span></div>
+                <div style="font-size:13.5px; color:#374151; margin-top:4px; line-height:1.4;">AI Systems &amp; Computer Vision Lead (Amrita Vishwa Vidyapeetham). Leads 4-bit AyurParam 2.9B edge quantization, Samhita RAG &amp; offline Vaidya Cockpit.</div>
+              </div>
+            </div>
+          </div>
+          <div class="anim d3" style="font-size:13px; color:#374151; background:#F8F9FA; padding:12px 14px; border-radius:10px;">
+            <strong>Proven Execution:</strong> Built <strong>Ekalavya &middot; SonoDent &middot; DepthWizard &middot; CiviPulse</strong> &nbsp;|&nbsp; <strong>NIT Calicut, CET &amp; Buildathon Finalists</strong>
+          </div>
+        </div>
+
+        <div class="float-card anim d3" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="font-size:12px; font-weight:700; color:#6B7280; text-transform:uppercase; letter-spacing:1px;">Scale-Up Roadmap &amp; Ask</div>
+            <div style="font-size:44px; font-weight:700; letter-spacing:-1.5px; color:#0B0D10; margin:8px 0 4px 0;">₹1.2 Crore</div>
+            <div style="font-size:14.5px; color:#4B5563;">Pre-Seed / Ayush Grant for 18 months &rarr; <strong>2,500 active clinics &amp; 500K source-cited consults by Dec 2027</strong>.</div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:12px; margin:18px 0;">
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:13.5px; font-weight:600; margin-bottom:4px;"><span>AyurParam RAG &amp; Vernacular ASR Engine</span><span>45% (₹54L)</span></div>
+              <div style="height:10px; background:#F3F4F6; border-radius:999px; overflow:hidden;"><div style="width:45%; height:100%; background:#0B0D10;"></div></div>
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:13.5px; font-weight:600; margin-bottom:4px;"><span>AIIA / NCISM Clinical Validation &amp; Pilots</span><span>35% (₹42L)</span></div>
+              <div style="height:10px; background:#F3F4F6; border-radius:999px; overflow:hidden;"><div style="width:35%; height:100%; background:#00D924;"></div></div>
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:13.5px; font-weight:600; margin-bottom:4px;"><span>Clinic SaaS &amp; State AYUSH Deployment</span><span>20% (₹24L)</span></div>
+              <div style="height:10px; background:#F3F4F6; border-radius:999px; overflow:hidden;"><div style="width:20%; height:100%; background:#9CA3AF;"></div></div>
+            </div>
+          </div>
+
+          <div style="font-size:13px; color:#00A832; font-weight:700;">100% Open-Source Core &middot; Live Offline Demo at IIT Bombay (15–18 Dec 2026)</div>
+        </div>
+      </div>
+      <div class="corner-meta"><span class="mini-brand">ayupredict.</span><span>14 / 15</span></div>
+    </section>
+
+    <!-- ==================== SLIDE 15: CLOSING ==================== -->
+    <section class="slide" data-chap="0">
+      <div class="aura" style="width:340px; height:340px; right:190px; top:165px;"></div>
+      <div class="aura" style="width:180px; height:180px; left:240px; bottom:-90px; opacity:0.6;"></div>
+
+      <div class="brand-lockup anim d1">
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+          <path d="M18 3C10 8 6 15 6 22C6 28.6 11.4 33 18 33C24.6 33 30 28.6 30 22C30 15 26 8 18 3Z" fill="#0B0D10"/>
+          <path d="M18 9V27" stroke="#18FF3B" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="18" cy="18" r="3.2" fill="#18FF3B"/>
+        </svg>
+        <span>ayupredict.</span>
+      </div>
+
+      <div style="flex:1; display:flex; align-items:center; justify-content:center; gap:36px; position:relative; z-index:3;">
+        <div class="anim d1" style="font-size:86px; font-weight:500; letter-spacing:-3px;">thank</div>
+        <div class="anim d2" style="width:320px; height:3.5px; background:#0B0D10;"></div>
+        <div class="anim d3" style="font-size:86px; font-weight:500; letter-spacing:-3px;">you</div>
+      </div>
+
+      <div class="corner-meta anim d4">
+        <span>Dr. Vedant Gokulchand Agrawal (BAMS) &middot; S Sidharth Unni (AI Systems Lead)</span>
+        <span>AyushTech Innovate &middot; IIT Bombay &times; Ministry of Ayush &times; AIIA</span>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const counter = document.getElementById('slideCounter');
+  const btnPrev = document.getElementById('btnPrev');
+  const btnNext = document.getElementById('btnNext');
+  let cur = 0;
+
+  function render() {
+    slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+    counter.textContent = String(cur + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+    btnPrev.classList.toggle('hidden', cur === 0);
+    btnNext.classList.toggle('hidden', cur === slides.length - 1);
+  }
+  function goTo(i) { cur = Math.max(0, Math.min(slides.length - 1, i)); render(); }
+  function nextSlide() { goTo(cur + 1); }
+  function prevSlide() { goTo(cur - 1); }
+
+  btnPrev.addEventListener('click', prevSlide);
+  btnNext.addEventListener('click', nextSlide);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
+  });
+
+  let tx = 0;
+  document.addEventListener('touchstart', e => tx = e.changedTouches[0].clientX);
+  document.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (dx < -40) nextSlide();
+    if (dx > 40) prevSlide();
+  });
+
+  function toggleFS() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  }
+
+  // Interactive Slide 7 Case Toggle: Marathi Gut-Mind vs Emergency Crisis Tripwire
+  let crisisMode = false;
+  function togglePatientCase() {
+    crisisMode = !crisisMode;
+    const box = document.getElementById('patientBox');
+    if (!crisisMode) {
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; margin-bottom:14px;">
+          <span>PATIENT INTAKE &middot; MASKED ID: MANAS-4092</span>
+          <span style="color:#00C83C;">&#9679; MARATHI VOICE</span>
+        </div>
+        <div style="background:#F8F9FA; border:1px solid #E5E7EB; border-radius:10px; padding:14px; font-family:var(--font-serif); font-size:18px; line-height:1.35; margin-bottom:14px;">
+          "For months, burning stomach and sour belching. I cannot sleep until 3 AM, mind racing with worry."
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+          <div style="background:#F0FDF4; border:1px solid #BBF7D0; border-radius:8px; padding:10px 12px;">
+            <div style="font-size:11px; font-weight:800; color:#00A832;">CLINICAL MAPPING</div>
+            <div style="font-size:13.5px; font-weight:700; margin-top:3px;">Urdhvaga Amlapitta</div>
+            <div style="font-size:12.5px; color:#374151;">+ Chittodvega &amp; Anidra</div>
+          </div>
+          <div style="background:#F8F9FA; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px;">
+            <div style="font-size:11px; font-weight:800; color:#4B5563;">PROGNOSIS (RULE ENGINE)</div>
+            <div style="font-size:13.5px; font-weight:700; margin-top:3px;">Sukha-Sadhya</div>
+            <div style="font-size:12.5px; color:#374151;">Curable · Vata-Pitta</div>
+          </div>
+        </div>
+        <div style="background:#0B0D10; color:#FFFFFF; border-radius:8px; padding:10px 14px; font-size:12.5px;">
+          <span style="color:#18FF3B; font-weight:800;">VERIFIED SOURCE:</span> Charaka Samhita, Sutra Sthana Ch. 21 (Vata-Pitta sleep pacification)
+        </div>`;
+    } else {
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; margin-bottom:14px;">
+          <span>EMERGENCY TRIPWIRE ACTIVE</span>
+          <span style="color:#DC2626;">&#9679; AI FLOW HALTED</span>
+        </div>
+        <div style="background:#FEF2F2; border:1.5px solid #DC2626; border-radius:10px; padding:14px; font-family:var(--font-serif); font-size:17.5px; color:#991B1B; line-height:1.35; margin-bottom:14px;">
+          Severe chest tightness / acute crisis or self-harm signal detected in intake.
+        </div>
+        <div style="background:#DC2626; color:#FFFFFF; border-radius:10px; padding:14px; font-size:13.5px; line-height:1.5; margin-bottom:10px;">
+          <strong>ASADHYA / RED FLAG OVERRIDE:</strong><br>
+          Herbal prescribing blocked automatically. Escalate immediately to ER or <strong>Tele-MANAS 24/7 Helpline: 14416</strong>.
+        </div>
+        <div style="font-size:12px; color:#4B5563; text-align:center;">Deterministic safety layer — zero hallucinated remedies during emergencies.</div>`;
+    }
+  }
+
+  // Interactive Slide 8 Vaidya Sign-Off Toggle
+  let signed = false;
+  function toggleSignOff() {
+    signed = !signed;
+    const st = document.getElementById('signStatus');
+    const bar = document.getElementById('signBar');
+    if (signed) {
+      st.innerHTML = '&#10003; SIGNED BY DR. VEDANT (BAMS)';
+      bar.style.background = '#00D924';
+      bar.style.color = '#0B0D10';
+      bar.textContent = 'PRESCRIPTION DIGITALLY SIGNED · SYNCED TO ABDM QUEUE';
+    } else {
+      st.innerHTML = '&#9679; DRAFT FOR REVIEW';
+      bar.style.background = '#0B0D10';
+      bar.style.color = '#FFFFFF';
+      bar.textContent = 'ONE-CLICK VAIDYA SIGN-OFF & DIGITAL PRESCRIPTION';
+    }
+  }
+
+  render();
+</script>
+</body>
+</html>
